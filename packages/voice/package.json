@@ -1,0 +1,28 @@
+{
+  "name": "@dial/voice",
+  "version": "0.1.0",
+  "description": "A voice + keypad renderer for OpenUI Lang. Turns any OpenUI program into a phone call.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@openuidev/lang-core": "^1.3.0"
+  },
+  "devDependencies": {
+    "@openuidev/lang-core": "^1.3.1",
+    "@openuidev/react-ui": "^0.20.6",
+    "@openuidev/react-lang": "^1.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.0.0",
+    "zustand": "^4.5.5",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
