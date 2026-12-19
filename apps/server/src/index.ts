@@ -4,6 +4,8 @@
  */
 import { createServer } from "node:http";
 import express from "express";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { earconWav, toneWav, COVERAGE, EARCONS } from "@dial/voice";
 import { env, hasModel, hasTwilio } from "./env.js";
@@ -62,6 +64,17 @@ app.post("/api/sessions/:id/tools/:name", express.json(), async (req, res) => {
 });
 
 app.use(telephonyRouter());
+
+/* One deploy: serve the built web app when it exists (pnpm build). */
+const webDist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+if (existsSync(webDist)) {
+  app.use(express.static(webDist, { index: "index.html", maxAge: "1h" }));
+  app.get(/^\/(?!api|audio|twilio|africastalking|ws|health).*/, (_req, res) => res.sendFile("index.html", { root: webDist }));
+} else {
+  app.get("/", (_req, res) =>
+    res.type("text").send("Dial server is running. Open the web app (pnpm dev, http://localhost:5173) or run pnpm build to serve it from here."),
+  );
+}
 
 /* ---------------------------------------------------------------- WebSocket */
 
