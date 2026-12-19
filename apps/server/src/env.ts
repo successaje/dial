@@ -20,6 +20,10 @@ export const env = {
     accountSid: e.TWILIO_ACCOUNT_SID,
     authToken: e.TWILIO_AUTH_TOKEN,
     from: e.TWILIO_FROM,
+    /** Browser softphone (Twilio Voice SDK): an API key and a TwiML App whose Voice URL is /twilio/voice. */
+    apiKey: e.TWILIO_API_KEY,
+    apiSecret: e.TWILIO_API_SECRET,
+    appSid: e.TWILIO_TWIML_APP_SID,
     voice: e.TWILIO_VOICE ?? "Polly.Joanna-Neural",
     language: e.TWILIO_SPEECH_LANGUAGE ?? "en-US",
     /** Set to "false" to skip X-Twilio-Signature checks during local tunnels. */
@@ -39,3 +43,4 @@ export const env = {
 
 export const hasModel = () => !!env.model.apiKey;
 export const hasTwilio = () => !!(env.twilio.accountSid && env.twilio.authToken);
+export const hasSoftphone = () => !!(env.twilio.accountSid && env.twilio.apiKey && env.twilio.apiSecret && env.twilio.appSid);

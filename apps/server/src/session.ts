@@ -14,7 +14,7 @@ import type { CallView, MessageView, OpenUIState, ServerEvent, SessionView, Tool
 import { SCENARIOS, scenario as findScenario, scenarioView, type Scenario } from "./scenarios.js";
 import { cleanProgram, streamAnswer, type Turn } from "./model.js";
 import { TOOLS } from "./tools.js";
-import { env, hasModel, hasTwilio } from "./env.js";
+import { env, hasModel, hasSoftphone, hasTwilio } from "./env.js";
 import { monidConfigured } from "./monid.js";
 
 export interface Client {
@@ -349,7 +349,7 @@ export class SharedSession {
       calls: [...this.calls.values()].map((c) => c.view),
       transcript: this.transcript.slice(-120),
       costs: this.costs,
-      phone: { number: env.twilio.from ?? env.africasTalking.number, provider: env.twilio.from ? "twilio" : env.africasTalking.number ? "africastalking" : "none", configured: hasTwilio() || !!env.africasTalking.number },
+      phone: { number: env.twilio.from ?? env.africasTalking.number, provider: env.twilio.from ? "twilio" : env.africasTalking.number ? "africastalking" : "none", configured: hasTwilio() || !!env.africasTalking.number, softphone: hasSoftphone() },
       model: { configured: hasModel(), name: hasModel() ? env.model.model : undefined },
       monid: { configured: monidConfigured() },
     };

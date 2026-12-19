@@ -73,7 +73,7 @@ export interface SessionView {
   calls: CallView[];
   transcript: TranscriptLine[];
   costs: ToolCost[];
-  phone?: { number?: string; provider: string; configured: boolean };
+  phone?: { number?: string; provider: string; configured: boolean; softphone?: boolean };
   model: { configured: boolean; name?: string };
   monid: { configured: boolean };
 }

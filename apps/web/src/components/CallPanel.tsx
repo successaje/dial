@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Ear, Mic, Phone, PhoneOff, Volume2 } from "lucide-react";
+import { Check, Copy, Ear, Headphones, Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
 import type { CallView, TranscriptLine } from "@dial/server/protocol";
 import type { VoiceTurn } from "@dial/voice";
 import { apiBase, onSimTurn, useDial } from "../lib/store";
 import { recognizer, voice } from "../lib/player";
+import { useSoftphone } from "../lib/softphone";
 
 const KEYS: Array<[string, string]> = [
   ["1", ""],
@@ -54,6 +55,8 @@ export function CallPanel() {
   const [listening, setListening] = useState(false);
   const [typed, setTyped] = useState("");
   const live = useRef<HTMLDivElement>(null);
+  const tw = useSoftphone();
+  const onTwilio = !!tw.call;
 
   const active = useMemo(() => Object.values(calls).filter((c) => !c.endedAt), [calls]);
   const focusCall: CallView | undefined = (simCallId && calls[simCallId]) || active[0];
@@ -69,13 +72,14 @@ export function CallPanel() {
 
   const press = useCallback(
     (key: string) => {
-      if (!simCallId) return;
-      voice.stop(); // barge-in
+      if (!simCallId && !onTwilio) return;
       setPressed(key);
       setTimeout(() => setPressed(undefined), 180);
+      if (onTwilio) return tw.digits(key); // a real DTMF tone down the Twilio call
+      voice.stop(); // barge-in
       send({ type: "sim:key", key });
     },
-    [simCallId, send],
+    [simCallId, send, onTwilio, tw],
   );
 
   // Laptop number keys are the keypad (screen-reader mode).
@@ -85,14 +89,14 @@ export function CallPanel() {
       if (t.closest("input, textarea, select, [contenteditable], [data-keypad-ignore]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key === "Backspace" || e.key === "Escape" ? "*" : e.key === "Enter" ? "#" : e.key;
-      if (/^[0-9*#]$/.test(k) && simCallId) {
+      if (/^[0-9*#]$/.test(k) && (simCallId || onTwilio)) {
         e.preventDefault();
         press(k);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, simCallId]);
+  }, [press, simCallId, onTwilio]);
 
   const start = () => {
     voice.unlock();
@@ -135,11 +139,29 @@ export function CallPanel() {
         <PhoneNumber number={session?.phone?.number} code={session?.code} configured={!!session?.phone?.configured} />
       </header>
 
-      {focusCall ? <ActiveCall call={focusCall} speaking={simCallId === focusCall.id ? speaking : undefined} others={active.length - 1} /> : <NoCall onStart={start} hasPhone={!!session?.phone?.configured} sessionId={session?.id} canDialOut={session?.phone?.provider === "twilio"} />}
+      {focusCall ? <ActiveCall call={focusCall} speaking={simCallId === focusCall.id ? speaking : undefined} others={active.length - 1} /> : <NoCall onStart={start} hasPhone={!!session?.phone?.configured} sessionId={session?.id} canDialOut={session?.phone?.provider === "twilio"} softphone={!!session?.phone?.softphone} />}
 
       <Transcript lines={lines} />
 
-      {simCallId ? (
+      {onTwilio && (
+        <div className="border-t border-night-line px-5 pb-5 pt-4">
+          <div className="mb-3 flex items-center gap-2 rounded-xl bg-night-2 px-3 py-2.5 text-[12.5px] text-night-ink-2 ring-1 ring-night-line">
+            <Headphones className="size-4 shrink-0 text-live" />
+            <span className="flex-1">
+              {tw.status === "open" ? (focusCall?.mode === "assistant" ? "Speak your question. Twilio is listening." : "Live through Twilio. Keys send real tones.") : "Connecting through Twilio…"}
+            </span>
+            <button onClick={tw.toggleMute} className="rounded-lg p-1 text-night-ink-3 hover:bg-night-3 hover:text-night-ink" aria-label={tw.muted ? "Unmute" : "Mute"}>
+              {tw.muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+            </button>
+          </div>
+          <Keypad onPress={press} pressed={pressed} />
+          <button onClick={tw.hangup} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-red-500/90 py-2.5 text-[13px] font-medium text-white transition hover:bg-red-500">
+            <PhoneOff className="size-4" /> Hang up
+          </button>
+        </div>
+      )}
+
+      {simCallId && !onTwilio ? (
         <div className="border-t border-night-line px-5 pb-5 pt-4">
           {wantsSpeech && (
             <div className="mb-3 flex items-center gap-2">
@@ -243,7 +265,8 @@ function CallMe({ sessionId }: { sessionId: string }) {
   );
 }
 
-function NoCall({ onStart, hasPhone, sessionId, canDialOut }: { onStart: () => void; hasPhone: boolean; sessionId?: string; canDialOut: boolean }) {
+function NoCall({ onStart, hasPhone, sessionId, canDialOut, softphone }: { onStart: () => void; hasPhone: boolean; sessionId?: string; canDialOut: boolean; softphone: boolean }) {
+  const tw = useSoftphone();
   return (
     <div className="border-b border-night-line px-5 py-6">
       <div className="rounded-2xl bg-gradient-to-b from-night-2 to-night p-5 ring-1 ring-night-line">
@@ -259,6 +282,16 @@ function NoCall({ onStart, hasPhone, sessionId, canDialOut }: { onStart: () => v
         <button onClick={onStart} className="flex w-full items-center justify-center gap-2 rounded-xl bg-live py-3 text-[14px] font-semibold text-night transition hover:brightness-110">
           <Volume2 className="size-4" strokeWidth={2.2} /> Hear this answer
         </button>
+        {softphone && sessionId && (
+          <button
+            onClick={() => void tw.start(sessionId)}
+            disabled={tw.status === "connecting" || tw.status === "ringing"}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-night-2 py-3 text-[14px] font-medium text-night-ink ring-1 ring-night-line transition hover:ring-live/40 disabled:opacity-60"
+          >
+            <Headphones className="size-4" strokeWidth={2.2} /> {tw.status === "connecting" || tw.status === "ringing" ? "Connecting…" : "Real call through Twilio"}
+          </button>
+        )}
+        {tw.status === "error" && tw.error && <p className="mt-2 text-center text-[12px] text-remote">{tw.error}</p>}
         <p className="mt-3 text-center text-[11.5px] text-night-ink-4">Screen-reader mode · keys 0–9, * and # work from your keyboard</p>
         {canDialOut && sessionId && <CallMe sessionId={sessionId} />}
       </div>

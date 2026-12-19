@@ -3,11 +3,12 @@
  * same flow: find the session, open a call, feed caller input to the
  * VoiceSession, answer with the provider's markup.
  */
+import { createHmac } from "node:crypto";
 import express, { type Request, type Response, type Router } from "express";
 import { CallBuffer } from "@dial/voice";
 import { hangupTwiml, placeCall, redirectCall, renderTwiml, validateSignature, type TwilioConfig } from "@dial/adapter-twilio";
 import { renderAtXml } from "@dial/adapter-africastalking";
-import { env, hasTwilio } from "./env.js";
+import { env, hasSoftphone, hasTwilio } from "./env.js";
 import { sessionForCall, sessions, type Call, type SharedSession } from "./session.js";
 
 const twilioCfg: TwilioConfig = {
@@ -26,6 +27,28 @@ interface Live {
 }
 
 const live = new Map<string, Live>();
+
+/**
+ * A Twilio Voice SDK access token (a JWT signed with the API key secret) that
+ * lets a browser place calls into our TwiML App, so the call runs through
+ * Twilio and the same /twilio/voice webhook as a phone call.
+ */
+export function softphoneToken(identity: string, ttlSeconds = 3600): string {
+  const { accountSid, apiKey, apiSecret, appSid } = env.twilio;
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const header = b64({ typ: "JWT", alg: "HS256", cty: "twilio-fpa;v=1" });
+  const payload = b64({
+    jti: `${apiKey}-${now}`,
+    iss: apiKey,
+    sub: accountSid,
+    iat: now,
+    exp: now + ttlSeconds,
+    grants: { identity, voice: { incoming: { allow: false }, outgoing: { application_sid: appSid } } },
+  });
+  const sig = createHmac("sha256", apiSecret!).update(`${header}.${payload}`).digest("base64url");
+  return `${header}.${payload}.${sig}`;
+}
 
 const mask = (n?: string) => (n ? n.replace(/^(\+?\d{3,4})\d+(\d{3})$/, "$1•••$2") : "Unknown number");
 
@@ -69,9 +92,11 @@ export function telephonyRouter(): Router {
   // Incoming (or answered outbound) call.
   r.post("/twilio/voice", async (req, res) => {
     if (!twilioOk(req)) return res.status(403).send("bad signature");
-    const session = sessionForCall(String(req.query.session ?? ""));
+    const session = sessionForCall(String(req.query.session ?? req.body.session ?? ""));
     const outbound = req.query.outbound === "1";
-    const l = startLive(session, mask(outbound ? req.body.To : req.body.From), outbound ? "outbound" : "inbound", "twilio", req.body.CallSid);
+    const from = String(req.body.From ?? "");
+    const label = from.startsWith("client:") ? "Browser softphone" : mask(outbound ? req.body.To : from);
+    const l = startLive(session, label, outbound ? "outbound" : "inbound", "twilio", req.body.CallSid);
     const turn = await l.buffer.handle((s) => s.start());
     sendXml(res, renderTwiml(turn, { callId: l.call.view.id, baseUrl: baseUrl(req) }, twilioCfg));
   });
@@ -147,6 +172,16 @@ export function telephonyRouter(): Router {
       else if (req.query.next !== "1") await l.session.input(l.call, { idle: true });
     });
     sendXml(res, renderAtXml(turn, { callId: l.call.view.id, baseUrl: baseUrl(req) }, { voice: env.africasTalking.voice }));
+  });
+
+  /* ---------------------------------------------------------- softphone */
+
+  r.get("/api/twilio/token", (req, res) => {
+    if (!hasSoftphone()) return res.status(400).json({ error: "The softphone needs TWILIO_API_KEY, TWILIO_API_SECRET and TWILIO_TWIML_APP_SID." });
+    const session = sessions.get(String(req.query.session ?? ""));
+    if (!session) return res.status(404).json({ error: "No such session" });
+    const identity = `dial-${session.id}-${Math.random().toString(36).slice(2, 7)}`;
+    res.json({ token: softphoneToken(identity), identity });
   });
 
   /* ---------------------------------------------------------- outbound */
