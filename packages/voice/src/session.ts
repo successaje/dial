@@ -236,6 +236,13 @@ export class VoiceSession {
           this.say(`${info.by ?? this.opts.remoteName} made a change. ${lines.join(" ")}`, undefined, "update");
         } else this.say(lines.join(" "));
       }
+      // A local change (a Query() result landing after the caller's own key)
+      // that leaves the menu as it was: say what changed, don't re-read the menu.
+      if (lines.length && !info.remote && this.mode.type === "root" && this.sameMenu(plan)) {
+        this.snapshot(plan);
+        this.flush({ mode: "key" });
+        return;
+      }
       this.snapshot(plan);
       this.reprompt(plan);
     });
