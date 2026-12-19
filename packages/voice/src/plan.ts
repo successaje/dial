@@ -174,7 +174,7 @@ function collectDriven(v: unknown, out: Set<string>, depth = 0) {
     if (v.typeName === "Button" || v.typeName === "IconButton" || v.typeName === "ListItem") {
       const a = v.props.action as ActionPlanLike | undefined;
       for (const s of a?.steps ?? []) if ((s.type === "set" || s.type === "reset") && typeof s.target === "string") out.add(s.target);
-      for (const s of a?.steps ?? []) if (s.type === "reset" && Array.isArray((s as { targets?: unknown }).targets)) for (const t of (s as { targets: string[] }).targets) out.add(t);
+      for (const s of a?.steps ?? []) if (s.type === "reset" && Array.isArray((s as { targets?: unknown }).targets)) for (const t of (s as unknown as { targets: string[] }).targets) out.add(t);
     }
     for (const val of Object.values(v.props ?? {})) collectDriven(val, out, depth + 1);
     return;

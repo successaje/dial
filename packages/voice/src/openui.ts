@@ -128,6 +128,9 @@ export class OpenUIMessage {
       {
         readBinding: (name) => view.store.get(name),
         readField: (form, name) => view.getFieldValue(form, name),
+        // lang-core flags every element of a pass as partial mid-stream, so
+        // "is it safe to speak" is decided by settled() on statements instead.
+        skipPartial: !this.streaming,
       },
       { streaming: this.streaming },
     );

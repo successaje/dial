@@ -125,8 +125,14 @@ export class VoiceSession {
       this.started = true;
       if (this.opts.greeting) this.say(this.opts.greeting);
       const plan = this.surface.plan();
+      if (plan.streaming) {
+        // Joined mid-stream: reveal what has settled, keep the thinking tone going.
+        this.awaitingAnswer = true;
+        this.last = { key: plan.key, nodes: new Map() };
+        return this.streamStep(plan);
+      }
       this.speakContent(plan, { fresh: true });
-      if (!plan.streaming && this.opts.announceGrammar) this.grammar();
+      if (this.opts.announceGrammar) this.grammar();
       this.snapshot(plan);
       this.prompt(plan);
     });
@@ -179,7 +185,7 @@ export class VoiceSession {
           this.say("I didn't catch that.");
           return this.promptText(m);
         }
-        if (m.heard === undefined && this.controlById(m.controlId)?.mode === "speech") {
+        if (m.heard === undefined && (this.controlById(m.controlId) as TextControl | undefined)?.mode === "speech") {
           m.heard = said;
           this.say(`I heard: ${toSpeech(said)}. Press 1 to keep it, or 2 to say it again.`);
           return this.flush({ mode: "key" });
@@ -472,7 +478,7 @@ export class VoiceSession {
   }
 
   /** Re-prompt whatever mode the caller is in after a change. */
-  private reprompt(plan: AudioPlan) {
+  private reprompt(plan: AudioPlan): void {
     const m = this.mode;
     if (m.type === "choice") return this.promptChoice(m);
     if (m.type === "table") return this.promptTable(m, false);
@@ -684,7 +690,7 @@ export class VoiceSession {
 
   /* ------------------------------------------------------------ choice */
 
-  private promptChoice(m: Extract<Mode, { type: "choice" }>) {
+  private promptChoice(m: Extract<Mode, { type: "choice" }>): void {
     const c = this.controlById(m.controlId);
     if (!c || c.kind !== "choice") {
       this.stack.pop();
@@ -729,7 +735,7 @@ export class VoiceSession {
 
   /* ------------------------------------------------------------ text */
 
-  private promptText(m: Extract<Mode, { type: "text" }>) {
+  private promptText(m: Extract<Mode, { type: "text" }>): void {
     const c = this.controlById(m.controlId) as TextControl | undefined;
     if (!c) {
       this.stack.pop();
@@ -831,7 +837,7 @@ export class VoiceSession {
     this.reprompt(this.surface.plan());
   }
 
-  private promptForm(m: Extract<Mode, { type: "form" }>) {
+  private promptForm(m: Extract<Mode, { type: "form" }>): void {
     const f = this.formNode(m.nodeId);
     if (!f) {
       this.stack.pop();
@@ -903,7 +909,7 @@ export class VoiceSession {
 
   /* ------------------------------------------------------------ tables */
 
-  private promptTable(m: Extract<Mode, { type: "table" }>, intro: boolean) {
+  private promptTable(m: Extract<Mode, { type: "table" }>, intro: boolean): void {
     const t = findNode(this.surface.plan().nodes, m.nodeId) as TableNode | undefined;
     if (!t) {
       this.stack.pop();
