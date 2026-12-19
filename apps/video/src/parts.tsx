@@ -313,3 +313,61 @@ export function Bars({ color = C.live, n = 4 }: { color?: string; n?: number }) 
     </div>
   );
 }
+
+/**
+ * A MacBook: screen (16:10, the footage's own ratio) in a black bezel with a
+ * notch, an aluminium lid edge and a base with the thumb groove.
+ * Its outer size is width × macbookHeight(width).
+ */
+export const macbookBezel = (w: number) => Math.round(w * 0.022);
+export const macbookHeight = (w: number) => (w * 900) / 1440 + macbookBezel(w) * 2 + Math.round(w * 0.045);
+
+export function MacBook({ children, width }: { children: ReactNode; width: number }) {
+  const b = macbookBezel(width);
+  const sh = (width * 900) / 1440;
+  const lidW = width + b * 2;
+  const baseW = lidW * 1.12;
+  const baseH = Math.round(width * 0.03);
+  return (
+    <div style={{ position: "relative", width: lidW, height: sh + b * 2 + baseH, filter: "drop-shadow(0 50px 60px rgba(12,10,9,0.28))" }}>
+      {/* lid */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: lidW,
+          height: sh + b * 2,
+          borderRadius: `${b * 1.4}px ${b * 1.4}px ${b * 0.5}px ${b * 0.5}px`,
+          background: "#0d0d0f",
+          boxShadow: "0 0 0 2px #b9b9be, 0 0 0 3px #8e8e94, inset 0 0 0 1px #2a2a2e",
+        }}
+      >
+        <div style={{ position: "absolute", left: b, top: b, width, height: sh, overflow: "hidden", borderRadius: b * 0.35, background: "#fff" }}>
+          {children}
+          {/* glass sheen */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 38%)", pointerEvents: "none" }} />
+        </div>
+        {/* notch */}
+        <div style={{ position: "absolute", left: "50%", top: b - 1, width: width * 0.11, height: b * 1.05, marginLeft: -width * 0.055, background: "#0d0d0f", borderRadius: `0 0 ${b * 0.6}px ${b * 0.6}px` }}>
+          <span style={{ position: "absolute", left: "50%", top: "35%", width: b * 0.32, height: b * 0.32, marginLeft: -b * 0.16, borderRadius: 99, background: "#1d2a3a" }} />
+        </div>
+      </div>
+      {/* base */}
+      <div
+        style={{
+          position: "absolute",
+          top: sh + b * 2 - 1,
+          left: (lidW - baseW) / 2,
+          width: baseW,
+          height: baseH,
+          borderRadius: `2px 2px ${baseH * 0.9}px ${baseH * 0.9}px / 2px 2px ${baseH}px ${baseH}px`,
+          background: "linear-gradient(180deg, #e4e4e7 0%, #c9c9ce 45%, #8f8f95 100%)",
+          boxShadow: "inset 0 1px 0 #fafafa",
+        }}
+      >
+        <div style={{ position: "absolute", left: "50%", top: 0, width: baseW * 0.14, height: baseH * 0.38, marginLeft: -baseW * 0.07, borderRadius: `0 0 ${baseH * 0.4}px ${baseH * 0.4}px`, background: "linear-gradient(180deg, #a1a1a7, #c4c4c9)" }} />
+      </div>
+    </div>
+  );
+}

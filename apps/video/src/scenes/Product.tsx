@@ -1,6 +1,6 @@
 import { AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { C, FONT, MONO } from "../theme";
-import { BrowserFrame, Chip, fade, FeaturePhone, PaperBackground, Rise, Spoken, useSpring, Words } from "../parts";
+import { Chip, MacBook, macbookBezel, fade, FeaturePhone, PaperBackground, Rise, Spoken, useSpring, Words } from "../parts";
 import boxesJson from "../../public/footage/boxes.json";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -8,22 +8,29 @@ const boxes = (boxesJson as { boxes: Record<string, Box> }).boxes;
 const B = (k: string, fallback: Box): Box => boxes[k] ?? fallback;
 
 /**
- * Real app footage inside a browser frame, with a camera that pushes in on a
- * region (a normalized box) and pulls back out.
+ * Real app footage on a MacBook. The camera pushes in on the whole laptop
+ * toward a region (a normalized box of the screen) and, as it zooms, drifts
+ * that region toward the centre of the frame. `at` is where the laptop sits.
  */
-function Screen({ src, width = 1500, focus, zoom = 1, children }: { src: string; width?: number; focus?: Box; zoom?: number; children?: React.ReactNode }) {
-  const h = (width * 900) / 1440;
+function Screen({ src, width = 1300, at, focus, zoom = 1, drift = 0.55, children }: { src: string; width?: number; at: { x: number; y: number }; focus?: Box; zoom?: number; drift?: number; children?: React.ReactNode }) {
+  const b = macbookBezel(width);
+  const sh = (width * 900) / 1440;
   const cx = focus ? focus.x + focus.w / 2 : 0.5;
   const cy = focus ? focus.y + focus.h / 2 : 0.5;
-  const tx = (0.5 - cx) * width * (zoom - 1);
-  const ty = (0.5 - cy) * h * (zoom - 1);
+  const px = b + cx * width;
+  const py = b + cy * sh;
+  const k = Math.min(1, Math.max(0, (zoom - 1) / 0.6)) * drift;
+  const tx = at.x + px + (960 - (at.x + px)) * k;
+  const ty = at.y + py + (540 - (at.y + py)) * k;
+  const dx = tx - at.x - zoom * px;
+  const dy = ty - at.y - zoom * py;
   return (
-    <BrowserFrame width={width}>
-      <div style={{ position: "absolute", inset: 0, transform: `translate(${tx}px, ${ty}px) scale(${zoom})`, transformOrigin: "50% 50%" }}>
-        <Img src={staticFile(`footage/${src}.png`)} style={{ width, height: h, display: "block" }} />
+    <div style={{ transform: `translate(${dx}px, ${dy}px) scale(${zoom})`, transformOrigin: "0 0" }}>
+      <MacBook width={width}>
+        <Img src={staticFile(`footage/${src}.png`)} style={{ width, height: sh, display: "block" }} />
         {children}
-      </div>
-    </BrowserFrame>
+      </MacBook>
+    </div>
   );
 }
 
@@ -84,7 +91,7 @@ export function Moment() {
         </Rise>
       </div>
       <div style={{ position: "absolute", left: 90, top: 150, transform: `translateY(${(1 - enter) * 60}px)`, opacity: enter }}>
-        <Screen src={src} width={W} focus={B("checkbox", { x: 0.1, y: 0.33, w: 0.2, h: 0.04 })} zoom={pushIn}>
+        <Screen src={src} width={W} at={{ x: 90, y: 150 }} focus={B("checkbox", { x: 0.1, y: 0.33, w: 0.2, h: 0.04 })} zoom={pushIn}>
           {frame > press + 4 && <Ring box={B("checkbox", { x: 0.1, y: 0.33, w: 0.2, h: 0.04 })} width={W} delay={press + 4} />}
         </Screen>
       </div>
@@ -133,7 +140,7 @@ export function Moment() {
 /* 5 · Both ways: the nurse ticks SMS reminder; the call says so. */
 export function BothWays() {
   const frame = useCurrentFrame();
-  const W = 1300;
+  const W = 1240;
   const click = 55;
   const sms = B("sms", { x: 0.1, y: 0.4, w: 0.2, h: 0.04 });
   const zoom = interpolate(frame, [0, click, click + 90, 210], [1.25, 1.6, 1.6, 1.05], { extrapolateRight: "clamp" });
@@ -150,8 +157,8 @@ export function BothWays() {
       <Sequence from={click + 20}>
         <Audio src={staticFile("audio/remote.wav")} volume={0.9} />
       </Sequence>
-      <div style={{ position: "absolute", left: (1920 - W) / 2, top: 110 }}>
-        <Screen src={frame < click ? "03-pressed" : "04-remote"} width={W} focus={sms} zoom={zoom}>
+      <div style={{ position: "absolute", left: (1920 - W) / 2, top: 90 }}>
+        <Screen src={frame < click ? "03-pressed" : "04-remote"} width={W} at={{ x: (1920 - W) / 2, y: 90 }} focus={sms} zoom={zoom}>
           <svg style={{ position: "absolute", left: cx * W - 4, top: cy * h - 2, transform: `scale(${frame >= click && frame < click + 5 ? 0.85 : 1})` }} width="30" height="36" viewBox="0 0 24 28">
             <path d="M2 2 L2 22 L8 17 L12 26 L16 24 L12 15 L20 15 Z" fill={C.ink} stroke="#fff" strokeWidth="1.6" />
           </svg>
@@ -175,7 +182,7 @@ export function BothWays() {
 /* 6 · Ask anything: press 9, speak, the answer streams to both. */
 export function Ask() {
   const frame = useCurrentFrame();
-  const W = 1240;
+  const W = 1180;
   const question = "Can I bring my son along, and how long will it take?";
   const typed = question.slice(0, Math.max(0, Math.floor((frame - 25) / 1.3)));
   const hasAnswer = !!boxes.answer;
@@ -209,9 +216,9 @@ export function Ask() {
       </div>
       <div style={{ position: "absolute", right: 90, top: 140, opacity: reveal, transform: `translateY(${(1 - reveal) * 80}px) scale(${0.94 + reveal * 0.06})` }}>
         {hasAnswer ? (
-          <Screen src={frame < 95 ? "04-remote" : "05-answer"} width={W} focus={B("answer", { x: 0.1, y: 0.5, w: 0.5, h: 0.3 })} zoom={interpolate(frame, [95, 260], [1.0, 1.4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+          <Screen src={frame < 95 ? "04-remote" : "05-answer"} width={W} at={{ x: 1920 - 90 - W - 2 * macbookBezel(W), y: 140 }} drift={0} focus={B("answer", { x: 0.1, y: 0.5, w: 0.5, h: 0.3 })} zoom={interpolate(frame, [95, 260], [1.0, 1.25], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
         ) : (
-          <Screen src="02-call" width={W} />
+          <Screen src="02-call" width={W} at={{ x: 1920 - 90 - W - 2 * macbookBezel(W), y: 140 }} />
         )}
       </div>
     </AbsoluteFill>
@@ -222,7 +229,7 @@ export function Ask() {
 const costText = ((boxesJson as { costText?: string }).costText ?? "").match(/\$[\d.]+/)?.[0] ?? "$0.0009";
 export function Data() {
   const frame = useCurrentFrame();
-  const W = 1500;
+  const W = 1360;
   const cut = 95;
   const chart: Box = { x: 0.12, y: 0.31, w: 0.46, h: 0.42 };
   const cost = B("cost", { x: 0.12, y: 0.75, w: 0.2, h: 0.03 });
@@ -230,8 +237,8 @@ export function Data() {
   return (
     <AbsoluteFill>
       <PaperBackground />
-      <div style={{ position: "absolute", left: (1920 - W) / 2, top: 80 }}>
-        <Screen src={frame < cut ? "06-farm" : "06b-cost"} width={W} focus={frame < cut ? chart : cost} zoom={zoom}>
+      <div style={{ position: "absolute", left: (1920 - W) / 2, top: 70 }}>
+        <Screen src={frame < cut ? "06-farm" : "06b-cost"} width={W} at={{ x: (1920 - W) / 2, y: 70 }} focus={frame < cut ? chart : cost} zoom={zoom}>
           {frame > cut + 30 && <Ring box={cost} width={W} delay={cut + 30} color={C.monid} />}
         </Screen>
       </div>

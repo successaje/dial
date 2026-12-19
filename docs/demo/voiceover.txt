@@ -1,0 +1,19 @@
+Two billion people still don't own a smartphone. In Nigeria, a phone call reaches everyone. An app reaches some.
+
+And when they call, they get this.
+
+Phone menus are fixed trees. Nobody chose them.
+
+This is Dial. One OpenUI answer you can see, hear, and press.
+
+Here's a clinic. The nurse sees this card. Chioma, the patient, gets the very same program as a phone call. She presses one, and the checkbox ticks on the nurse's screen. Live.
+
+The nurse ticks "SMS reminder", and Chioma hears it on the call.
+
+Need something else? Press nine and just ask. The answer streams to the screen and the call together. Never half a number.
+
+Live numbers come from real tools through Monid, and every card shows what its data cost.
+
+Underneath, it's one OpenUI program. A React renderer for the screen. A voice renderer for the call: menus, keypad, even charts as sound. Twilio carries the call.
+
+Dial. Every OpenUI app can now answer the phone.
