@@ -182,7 +182,7 @@ export function BothWays() {
 /* 6 · Ask anything: press 9, speak, the answer streams to both. */
 export function Ask() {
   const frame = useCurrentFrame();
-  const W = 1180;
+  const W = 1140;
   const question = "Can I bring my son along, and how long will it take?";
   const typed = question.slice(0, Math.max(0, Math.floor((frame - 25) / 1.3)));
   const hasAnswer = !!boxes.answer;
@@ -193,14 +193,14 @@ export function Ask() {
       <Sequence from={10}>
         <Audio src={staticFile("audio/whoosh.wav")} volume={0.35} />
       </Sequence>
-      <div style={{ position: "absolute", left: 110, top: 120, width: 560 }}>
+      <div style={{ position: "absolute", left: 90, top: 120, width: 470 }}>
         <Rise>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 18 }}>
             <div style={{ width: 92, height: 92, borderRadius: 24, background: C.ink, color: C.paper, display: "grid", placeItems: "center", fontFamily: FONT, fontSize: 52, fontWeight: 650, boxShadow: `0 0 0 10px ${C.live}33` }}>9</div>
             <div style={{ fontFamily: FONT, fontSize: 44, fontWeight: 650, letterSpacing: "-0.03em", color: C.ink }}>Press 9 and ask.</div>
           </div>
         </Rise>
-        <div style={{ marginTop: 60, padding: "26px 30px", borderRadius: 22, background: C.night2, color: C.nightInk, fontFamily: FONT, fontSize: 32, lineHeight: 1.35, minHeight: 150, boxShadow: "0 30px 60px rgba(0,0,0,0.25)" }}>
+        <div style={{ marginTop: 60, padding: "26px 30px", borderRadius: 22, background: C.night2, color: C.nightInk, fontFamily: FONT, fontSize: 28, lineHeight: 1.35, minHeight: 190, boxShadow: "0 30px 60px rgba(0,0,0,0.25)" }}>
           <div style={{ fontFamily: MONO, fontSize: 18, color: C.nightInk3, marginBottom: 10 }}>CHIOMA SAYS</div>
           “{typed}
           <span style={{ opacity: frame % 20 < 10 ? 1 : 0 }}>|</span>”
