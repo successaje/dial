@@ -148,7 +148,12 @@ export function toSpeech(text: string): string {
   t = t.replace(MONEY_CODE, (_m, code: string, amt: string, suf?: string) => speakMoney(amt, code, suf));
   t = t.replace(MONEY_TRAILING_CODE, (_m, amt: string, code: string) => speakMoney(amt, code));
   t = t
+    .replace(/(\d)\s?°\s?C\b/g, "$1 degrees")
+    .replace(/(\d)\s?°\s?F\b/g, "$1 degrees Fahrenheit")
+    .replace(/\s*°\s?[CF]\b/g, "")
+    .replace(/\b(Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)\b\.?/g, (d) => WEEKDAYS[d.replace(".", "")] ?? d)
     .replace(/(\d)\s?%/g, "$1 percent")
+    .replace(/\s%/g, " percent")
     .replace(/\s*&\s*/g, " and ")
     .replace(/\s*→\s*/g, " to ")
     .replace(/(\d)\s?[–-]\s?(\d)/g, "$1 to $2")
@@ -163,6 +168,19 @@ export function toSpeech(text: string): string {
     .trim();
   return t;
 }
+
+const WEEKDAYS: Record<string, string> = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Tues: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Thur: "Thursday",
+  Thurs: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
 
 /** Join list items the way a person says them: "a, b and c". */
 export function spokenList(items: string[], conj = "and"): string {

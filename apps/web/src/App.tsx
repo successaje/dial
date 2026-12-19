@@ -1,11 +1,27 @@
 import { useEffect, useState } from "react";
-import { ThemeProvider } from "@openuidev/react-ui";
+import { ThemeProvider, createTheme } from "@openuidev/react-ui";
 import { X } from "lucide-react";
 import { TopBar } from "./components/TopBar";
 import { AskBar, Thread } from "./components/Thread";
 import { CallPanel } from "./components/CallPanel";
 import { Coverage } from "./components/Coverage";
 import { connect, useDial } from "./lib/store";
+
+const GEIST = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
+const dialTheme = createTheme({
+  interactiveAccentDefault: "#0c0a09",
+  interactiveAccentHover: "#292524",
+  interactiveAccentPressed: "#0c0a09",
+  interactiveAccentDisabled: "rgb(12 10 9 / 0.35)",
+  textBrand: "#0c0a09",
+  borderAccent: "rgb(12 10 9 / 0.08)",
+  borderAccentEmphasis: "rgb(12 10 9 / 0.3)",
+  fontBody: GEIST,
+  fontHeading: GEIST,
+  fontLabel: GEIST,
+  fontNumbers: GEIST,
+  fontCode: '"Geist Mono Variable", ui-monospace, monospace',
+});
 
 function Intro() {
   const [shown, setShown] = useState(() => localStorage.getItem("dial:intro") !== "seen");
@@ -43,7 +59,7 @@ export default function App() {
   }, [view]);
 
   return (
-    <ThemeProvider mode="light">
+    <ThemeProvider mode="light" lightTheme={dialTheme}>
       <div className="flex h-full flex-col">
         <TopBar view={view} setView={setView} />
         {view === "coverage" ? (

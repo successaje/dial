@@ -34,7 +34,7 @@ import type {
 /* ---------------------------------------------------------------- phrasing */
 
 const VERBS = new Set(
-  "accept add apply ask book buy call cancel change check choose compare confirm contact continue decline delete deposit download edit enter explain explore find get go hear join keep learn leave open order pay pick rate read register remove renew reply report request reschedule review save schedule see select send set share show sign start stop submit subscribe talk tell track transfer try turn update upgrade verify view withdraw retry resend refill reorder approve reject mark notify remind skip undo play listen start".split(
+  "accept add apply ask book close refresh reserve dismiss print buy call cancel change check choose compare confirm contact continue decline delete deposit download edit enter explain explore find get go hear join keep learn leave open order pay pick rate read register remove renew reply report request reschedule review save schedule see select send set share show sign start stop submit subscribe talk tell track transfer try turn update upgrade verify view withdraw retry resend refill reorder approve reject mark notify remind skip undo play listen start".split(
     " ",
   ),
 );

@@ -18,7 +18,7 @@ describe("component → voice mapping", () => {
     const chart = nodes[0];
     expect(chart.kind).toBe("chart");
     if (chart.kind !== "chart") return;
-    expect(chart.summary).toBe("Patients: highest is Thu at 41, lowest is Wed at 8, rising overall.");
+    expect(chart.summary).toBe("Patients: highest is Thursday at 41, lowest is Wednesday at 8, rising overall.");
     expect(chart.values).toEqual([12, 30, 8, 41]);
     const notes = toneNotes(chart.values);
     expect(notes[3].freq).toBeGreaterThan(notes[1].freq);

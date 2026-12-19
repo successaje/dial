@@ -29,6 +29,12 @@ describe("speech normalisation", () => {
     expect(toSpeech("Up 8% this week")).toBe("Up 8 percent this week");
   });
 
+  it("reads units and weekday abbreviations", () => {
+    expect(toSpeech("High °C")).toBe("High");
+    expect(toSpeech("Sat: 32°C")).toBe("Saturday: 32 degrees");
+    expect(toSpeech("Chance of rain %")).toBe("Chance of rain percent");
+  });
+
   it("never speaks code", () => {
     expect(toSpeech("Run this:\n```js\nrm -rf /\n```")).toBe("Run this: (code shown on screen)");
   });

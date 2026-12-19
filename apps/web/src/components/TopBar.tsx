@@ -43,7 +43,7 @@ export function TopBar({ view, setView }: { view: "live" | "coverage"; setView: 
   }, []);
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-paper/80 px-4 backdrop-blur sm:px-5">
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-paper/80 px-4 backdrop-blur sm:px-5">
       <a href="/" className="flex items-center gap-2.5" aria-label="Dial home">
         <Logo className="size-7 text-ink" />
         <span className="text-[15px] font-semibold tracking-[-0.02em]">Dial</span>
