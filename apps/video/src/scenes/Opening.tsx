@@ -6,7 +6,8 @@ import { DialWordmark, fade, FeaturePhone, NightBackground, PaperBackground, Ris
 export function Hook() {
   const frame = useCurrentFrame();
   const count = Math.round(interpolate(frame, [10, 70], [0, 2_000_000_000], { extrapolateRight: "clamp", extrapolateLeft: "clamp" }));
-  const zoom = interpolate(frame, [0, 240], [1.08, 1.0]);
+  const zoom = interpolate(frame, [0, 324], [1.08, 1.0], { extrapolateRight: "clamp" });
+  const calling = frame >= 256;
   const phoneIn = fade(frame, 0, 45);
   return (
     <AbsoluteFill>
@@ -17,11 +18,18 @@ export function Hook() {
             scale={1}
             screen={
               <div style={{ display: "grid", placeItems: "center", height: "100%", textAlign: "center" }}>
+                {calling ? (
+                  <div>
+                    <div style={{ fontSize: 15, opacity: 0.7 }}>Calling…</div>
+                    <div style={{ fontSize: 24, fontWeight: 700, marginTop: 6 }}>Ade's Clinic</div>
+                  </div>
+                ) : (
                 <div>
                   <div style={{ fontSize: 15, opacity: 0.7 }}>MTN NG</div>
                   <div style={{ fontSize: 46, fontWeight: 700, letterSpacing: "-0.02em" }}>09:41</div>
                   <div style={{ fontSize: 15, opacity: 0.7 }}>Sat 19 Dec</div>
                 </div>
+                )}
               </div>
             }
           />
@@ -34,11 +42,11 @@ export function Hook() {
             <div style={{ fontFamily: FONT, fontSize: 56, color: C.nightInk3, letterSpacing: "-0.02em", marginTop: 8 }}>people still don't own a smartphone.</div>
           </Rise>
           <div style={{ marginTop: 90, fontFamily: FONT, fontSize: 46, lineHeight: 1.3, letterSpacing: "-0.02em" }}>
-            <Rise delay={120}>
+            <Rise delay={106}>
               <span style={{ color: C.nightInk }}>In Nigeria, a phone call reaches </span>
               <span style={{ color: C.live }}>everyone.</span>
             </Rise>
-            <Rise delay={170}>
+            <Rise delay={198}>
               <span style={{ color: C.nightInk3 }}>An app reaches some.</span>
             </Rise>
           </div>
@@ -52,7 +60,7 @@ export function Hook() {
 export function Problem() {
   const frame = useCurrentFrame();
   const lines = ["For appointments, press 1.", "For billing, press 2.", "To repeat, press 9.", "Invalid option.", "For appointments, press 1."];
-  const shake = frame > 150 && frame < 165 ? Math.sin(frame * 3) * 6 : 0;
+  const shake = frame > 160 && frame < 175 ? Math.sin(frame * 3) * 6 : 0;
   const zoom = interpolate(frame, [0, 210], [1, 1.12]);
   // The tree of options nobody chose.
   const nodes = [
@@ -77,7 +85,7 @@ export function Problem() {
   return (
     <AbsoluteFill>
       <NightBackground tint="#ef4444" intensity={0.06} />
-      <Audio src={staticFile("audio/ivr.wav")} volume={0.75} startFrom={0} />
+      <Audio src={staticFile("audio/ivr.wav")} volume={(f) => interpolate(f, [0, 85, 95], [0.75, 0.75, 0.2], { extrapolateRight: "clamp" })} />
       <AbsoluteFill style={{ transform: `scale(${zoom}) translateX(${shake}px)` }}>
         <div style={{ position: "absolute", left: 170, top: 210 }}>
           <FeaturePhone
@@ -116,10 +124,10 @@ export function Problem() {
           })}
         </svg>
         <div style={{ position: "absolute", left: 790, top: 700, width: 1000, textAlign: "center", fontFamily: FONT, letterSpacing: "-0.03em" }}>
-          <Rise delay={95}>
+          <Rise delay={93}>
             <div style={{ fontSize: 62, color: C.nightInk, fontWeight: 600 }}>Phone menus are fixed trees.</div>
           </Rise>
-          <Rise delay={135}>
+          <Rise delay={158}>
             <div style={{ fontSize: 62, color: "#f87171", fontWeight: 600 }}>Nobody chose them.</div>
           </Rise>
         </div>
@@ -148,8 +156,8 @@ export function Reveal() {
             <DialWordmark size={150} glow={20 * s} />
           </div>
           <div style={{ marginTop: 56, fontFamily: FONT, fontSize: 52, letterSpacing: "-0.025em", color: C.ink2 }}>
-            <Words text="One OpenUI answer you can" delay={30} every={3} />
-            <Words text="see, hear, and press." delay={48} every={5} style={{ color: C.ink, fontWeight: 600 }} />
+            <Words text="One OpenUI answer you can" delay={54} every={4} />
+            <Words text="see, hear, and press." delay={104} every={8} style={{ color: C.ink, fontWeight: 600 }} />
           </div>
         </div>
       </AbsoluteFill>

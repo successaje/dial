@@ -2,6 +2,9 @@ import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame
 import { C, FONT, MONO } from "../theme";
 import { Bars, DialWordmark, fade, NightBackground, Partner, Rise, useSpring, Words } from "../parts";
 
+/* Close cues, in frames: the headline is spoken first, then "Dial." lands with the logo. */
+const LOGO = 108;
+
 const PROGRAM = `root = Stack([header, summary, status, actions])
 $status = {confirmed: false, reminder: false}
 header = CardHeader("Ade's Clinic", "Appointment for Chioma Okafor")
@@ -13,14 +16,14 @@ confirmBtn = Button("Confirm", @Set($status, {confirmed: true}), "primary")`;
 export function How() {
   const frame = useCurrentFrame();
   const lines = PROGRAM.split("\n");
-  const split = fade(frame, 95, 130);
-  const pull = interpolate(frame, [0, 300], [1.06, 1]);
-  const left = useSpring(110, { damping: 18 });
-  const right = useSpring(125, { damping: 18 });
+  const split = fade(frame, 92, 127);
+  const pull = interpolate(frame, [0, 381], [1.06, 1]);
+  const left = useSpring(100, { damping: 18 });
+  const right = useSpring(162, { damping: 18 });
   return (
     <AbsoluteFill>
       <NightBackground intensity={0.1} />
-      <Sequence from={100}>
+      <Sequence from={96}>
         <Audio src={staticFile("audio/whoosh.wav")} volume={0.4} />
       </Sequence>
       <AbsoluteFill style={{ transform: `scale(${pull})` }}>
@@ -65,7 +68,7 @@ export function How() {
             [960, 560, 520, 680],
             [960, 560, 1400, 680],
           ].map(([x1, y1, x2, y2], i) => {
-            const p = fade(frame, 100 + i * 10, 135 + i * 10);
+            const p = fade(frame, 100 + i * 60, 135 + i * 60);
             return <path key={i} d={`M${x1} ${y1} C ${x1} ${y1 + 80}, ${x2} ${y2 - 80}, ${x2} ${y1 + (y2 - y1) * p}`} stroke={i ? C.remote : C.live} strokeWidth={3} fill="none" opacity={p} strokeDasharray="4 8" />;
           })}
         </svg>
@@ -99,10 +102,19 @@ export function How() {
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 52, display: "flex", justifyContent: "center", gap: 34, fontFamily: FONT, fontSize: 24, color: C.nightInk3 }}>
           {["menus → keypad", "checkboxes → toggles", "tables → read aloud", "charts → sound"].map((t, i) => (
-            <Rise key={t} delay={170 + i * 12}>
+            <Rise key={t} delay={[225, 240, 255, 272][i]}>
               <span>{t}</span>
             </Rise>
           ))}
+        </div>
+        {/* "Twilio carries the call." */}
+        <div style={{ position: "absolute", right: 230, top: 880, width: 580, display: "flex", justifyContent: "center" }}>
+          <Rise delay={325}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT, fontSize: 22, color: C.nightInk3 }}>
+              <span>The call is carried by</span>
+              <Partner name="twilio" dark size={28} />
+            </div>
+          </Rise>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -124,21 +136,21 @@ function Renderer({ title, sub, body, color = C.live }: { title: string; sub: st
 /* 9 · Close: the line, the logo, the partners. */
 export function Close() {
   const frame = useCurrentFrame();
-  const logo = useSpring(70, { damping: 14, stiffness: 90 });
+  const logo = useSpring(LOGO, { damping: 14, stiffness: 90 });
   const out = fade(frame, 245, 270);
   return (
     <AbsoluteFill>
       <NightBackground intensity={0.16} />
-      <Sequence from={66}>
+      <Sequence from={LOGO - 2}>
         <Audio src={staticFile("audio/hit.wav")} volume={0.7} />
       </Sequence>
       <AbsoluteFill style={{ display: "grid", placeItems: "center" }}>
         <div style={{ textAlign: "center", marginTop: -80 }}>
           <div style={{ fontFamily: FONT, fontSize: 76, fontWeight: 650, letterSpacing: "-0.04em", color: C.nightInk, lineHeight: 1.1, opacity: 1 - fade(frame, 55, 75) * 0.0 }}>
-            <Words text="Every OpenUI app can now" every={4} />
+            <Words text="Every OpenUI app can now" delay={8} every={6} />
             <br />
             <span style={{ color: C.live }}>
-              <Words text="answer the phone." delay={22} every={5} />
+              <Words text="answer the phone." delay={58} every={7} />
             </span>
           </div>
           <div style={{ marginTop: 80, display: "flex", justifyContent: "center", transform: `scale(${0.7 + logo * 0.3})`, opacity: logo }}>
@@ -147,7 +159,7 @@ export function Close() {
         </div>
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 90, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
-        <Rise delay={110}>
+        <Rise delay={140}>
           <div style={{ display: "flex", alignItems: "center", gap: 56 }}>
             <Label t="Built on" />
             <Partner name="openui" dark size={30} />
@@ -157,7 +169,7 @@ export function Close() {
             <Partner name="monid" dark size={30} />
           </div>
         </Rise>
-        <Rise delay={140}>
+        <Rise delay={165}>
           <div style={{ fontFamily: MONO, fontSize: 24, color: C.nightInk3 }}>github.com/successaje/dial</div>
         </Rise>
       </div>

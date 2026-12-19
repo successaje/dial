@@ -64,7 +64,7 @@ export function Moment() {
   const frame = useCurrentFrame();
   const W = 1180;
   const enter = useSpring(0, { damping: 20 });
-  const press = 230; // frame at which Chioma presses 1
+  const press = 282; // frame at which Chioma presses 1, on the word "one"
   const pushIn = interpolate(frame, [press - 40, press - 5, press + 70, press + 110], [1, 1.9, 1.9, 1.15], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const src = frame < press + 6 ? "02-call" : "03-pressed";
   const phoneIn = useSpring(40, { damping: 16 });
@@ -78,11 +78,9 @@ export function Moment() {
       <Sequence from={press + 8}>
         <Audio src={staticFile("audio/tick.wav")} volume={0.8} />
       </Sequence>
-      <Sequence from={press + 18}>
-        <Audio src={staticFile("audio/confirmed.wav")} volume={0.9} />
-      </Sequence>
-      <Sequence from={90} durationInFrames={press - 90}>
-        <Audio src={staticFile("audio/menu.wav")} volume={0.55} />
+      {/* the call's own line: just "Press 1 to confirm." */}
+      <Sequence from={210} durationInFrames={40}>
+        <Audio src={staticFile("audio/menu.wav")} volume={0.7} />
       </Sequence>
 
       <div style={{ position: "absolute", left: 90, top: 70 }}>
@@ -120,14 +118,14 @@ export function Moment() {
 
       {/* What the call says, as captions */}
       <div style={{ position: "absolute", right: 70, bottom: 70, width: 560 }}>
-        {frame > 90 && frame < press && <Spoken text="Press 1 to confirm. Press 2 to change time." progress={lineP(90, 110)} />}
+        {frame > 210 && frame < press && <Spoken text="Press 1 to confirm." progress={lineP(210, 35)} />}
         {frame >= press + 18 && <Spoken text="Appointment confirmed is now ticked." progress={lineP(press + 18, 50)} />}
       </div>
 
-      {frame > press + 40 && (
+      {frame > 364 && (
         <div style={{ position: "absolute", left: 90, bottom: 70 }}>
-          <Rise delay={press + 40}>
-            <div style={{ fontFamily: FONT, fontSize: 64, fontWeight: 650, letterSpacing: "-0.035em", color: C.ink }}>
+          <Rise delay={364}>
+            <div style={{ fontFamily: FONT, fontSize: 64, fontWeight: 650, letterSpacing: "-0.035em", color: C.ink, background: "rgba(250,250,249,0.94)", padding: "10px 28px", borderRadius: 22, boxShadow: "0 20px 50px rgba(0,0,0,0.18)" }}>
               Same program. <span style={{ color: "#16a34a" }}>Live.</span>
             </div>
           </Rise>
@@ -141,9 +139,10 @@ export function Moment() {
 export function BothWays() {
   const frame = useCurrentFrame();
   const W = 1240;
-  const click = 55;
+  const click = 38; // on "SMS reminder"
+  const remoteLine = 142;
   const sms = B("sms", { x: 0.1, y: 0.4, w: 0.2, h: 0.04 });
-  const zoom = interpolate(frame, [0, click, click + 90, 210], [1.25, 1.6, 1.6, 1.05], { extrapolateRight: "clamp" });
+  const zoom = interpolate(frame, [0, click, 150, 240], [1.25, 1.6, 1.6, 1.05], { extrapolateRight: "clamp" });
   // A cursor glides to the checkbox.
   const h = (W * 900) / 1440;
   const cx = interpolate(frame, [0, click], [0.55, sms.x + 0.012], { extrapolateRight: "clamp", easing: (t) => 1 - Math.pow(1 - t, 3) });
@@ -154,7 +153,7 @@ export function BothWays() {
       <Sequence from={click}>
         <Audio src={staticFile("audio/tick.wav")} volume={0.8} />
       </Sequence>
-      <Sequence from={click + 20}>
+      <Sequence from={remoteLine}>
         <Audio src={staticFile("audio/remote.wav")} volume={0.9} />
       </Sequence>
       <div style={{ position: "absolute", left: (1920 - W) / 2, top: 90 }}>
@@ -166,10 +165,10 @@ export function BothWays() {
         </Screen>
       </div>
       <div style={{ position: "absolute", right: 110, bottom: 90, width: 640 }}>
-        {frame > click + 20 && <Spoken text="The clinic made a change. SMS reminder is now ticked." color={C.remote} progress={Math.min(1, (frame - click - 20) / 70)} />}
+        {frame > remoteLine && <Spoken text="The clinic made a change. SMS reminder is now ticked." color={C.remote} progress={Math.min(1, (frame - remoteLine) / 70)} />}
       </div>
       <div style={{ position: "absolute", left: 110, bottom: 100 }}>
-        <Rise delay={click + 30}>
+        <Rise delay={90}>
           <div style={{ fontFamily: FONT, fontSize: 60, fontWeight: 650, letterSpacing: "-0.035em", color: C.ink }}>
             And back again.
           </div>
@@ -205,18 +204,18 @@ export function Ask() {
           “{typed}
           <span style={{ opacity: frame % 20 < 10 ? 1 : 0 }}>|</span>”
         </div>
-        <Rise delay={110}>
+        <Rise delay={104}>
           <div style={{ marginTop: 50, fontFamily: FONT, fontSize: 40, color: C.ink2, letterSpacing: "-0.02em", lineHeight: 1.3 }}>
-            <Words text="Streams to the screen and the call together." delay={110} every={3} />
+            <Words text="Streams to the screen and the call together." delay={106} every={3} />
             <div style={{ color: C.ink, fontWeight: 650 }}>
-              <Words text="Never half a number." delay={150} every={4} />
+              <Words text="Never half a number." delay={198} every={4} />
             </div>
           </div>
         </Rise>
       </div>
       <div style={{ position: "absolute", right: 90, top: 140, opacity: reveal, transform: `translateY(${(1 - reveal) * 80}px) scale(${0.94 + reveal * 0.06})` }}>
         {hasAnswer ? (
-          <Screen src={frame < 95 ? "04-remote" : "05-answer"} width={W} at={{ x: 1920 - 90 - W - 2 * macbookBezel(W), y: 140 }} drift={0} focus={B("answer", { x: 0.1, y: 0.5, w: 0.5, h: 0.3 })} zoom={interpolate(frame, [95, 260], [1.0, 1.25], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+          <Screen src={frame < 104 ? "04-remote" : "05-answer"} width={W} at={{ x: 1920 - 90 - W - 2 * macbookBezel(W), y: 140 }} drift={0} focus={B("answer", { x: 0.1, y: 0.5, w: 0.5, h: 0.3 })} zoom={interpolate(frame, [104, 249], [1.0, 1.25], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
         ) : (
           <Screen src="02-call" width={W} at={{ x: 1920 - 90 - W - 2 * macbookBezel(W), y: 140 }} />
         )}
@@ -230,7 +229,7 @@ const costText = ((boxesJson as { costText?: string }).costText ?? "").match(/\$
 export function Data() {
   const frame = useCurrentFrame();
   const W = 1360;
-  const cut = 95;
+  const cut = 90; // on "and every card"
   const chart: Box = { x: 0.12, y: 0.31, w: 0.46, h: 0.42 };
   const cost = B("cost", { x: 0.12, y: 0.75, w: 0.2, h: 0.03 });
   const zoom = frame < cut ? interpolate(frame, [0, cut], [1.0, 1.3]) : interpolate(frame, [cut, cut + 40, 180], [1.5, 2.2, 2.3], { extrapolateRight: "clamp" });
@@ -239,14 +238,14 @@ export function Data() {
       <PaperBackground />
       <div style={{ position: "absolute", left: (1920 - W) / 2, top: 70 }}>
         <Screen src={frame < cut ? "06-farm" : "06b-cost"} width={W} at={{ x: (1920 - W) / 2, y: 70 }} focus={frame < cut ? chart : cost} zoom={zoom}>
-          {frame > cut + 30 && <Ring box={cost} width={W} delay={cut + 30} color={C.monid} />}
+          {frame > cut + 45 && <Ring box={cost} width={W} delay={cut + 45} color={C.monid} />}
         </Screen>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 60, display: "flex", justifyContent: "center", gap: 20 }}>
         <Rise delay={10}>
           <Chip color={C.monid}>Live weather for Kano · via Monid</Chip>
         </Rise>
-        <Rise delay={cut + 30}>
+        <Rise delay={cut + 45}>
           <Chip color={C.live}>This answer cost {costText}</Chip>
         </Rise>
       </div>

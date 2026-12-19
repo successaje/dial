@@ -9,5 +9,5 @@ pnpm --filter @dial/video render    # writes out/dial-demo.mp4
 ```
 
 - **Timing:** each scene's length is in `src/theme.ts` (`SCENES`). Retime it to the voiceover there.
-- **Voiceover:** the script is [`docs/demo/voiceover.md`](../../docs/demo/voiceover.md). Save your recording as `public/audio/voiceover.wav`, then set `VOICEOVER = true` in `src/Launch.tsx`.
+- **Voiceover:** the script is [`docs/demo/voiceover.md`](../../docs/demo/voiceover.md); the recording is `public/audio/voiceover.mp3`. `VO` in `src/theme.ts` cuts it into lines and places each one in its scene. If you re-record, re-measure the pauses (`ffmpeg -af silencedetect`) and update `VO` and the scene cues.
 - **Sound:** the music pad, keypad tone, ticks and the phone-line voices in `public/audio` were generated locally with ffmpeg and macOS `say`.
