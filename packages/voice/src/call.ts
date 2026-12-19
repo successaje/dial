@@ -76,10 +76,28 @@ export class CallBuffer {
     if (!turns.length) return { segments: [], listen: { mode: "key" }, mode: this.session.mode.type };
     const last = turns[turns.length - 1];
     return {
-      segments: turns.flatMap((t) => t.segments),
+      segments: tidy(turns.flatMap((t) => t.segments)),
       listen: last.listen,
       mode: last.mode,
       focus: last.focus,
     };
   }
+}
+
+const isThinking = (s: Segment) => s.type === "earcon" && s.name === "thinking";
+
+/**
+ * Buffered turns stack up while a call waits on a request: keep the words,
+ * drop thinking tones that real speech already followed, keep one trailing
+ * tone if the answer is still on its way, and never repeat an earcon.
+ */
+export function tidy(segments: Segment[]): Segment[] {
+  const out: Segment[] = [];
+  segments.forEach((s, i) => {
+    if (isThinking(s) && segments.slice(i + 1).some((n) => n.type === "say")) return;
+    const prev = out[out.length - 1];
+    if (s.type === "earcon" && prev?.type === "earcon" && prev.name === s.name) return;
+    out.push(s);
+  });
+  return out;
 }

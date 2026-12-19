@@ -33,6 +33,7 @@ describe("speech normalisation", () => {
     expect(toSpeech("High °C")).toBe("High");
     expect(toSpeech("Sat: 32°C")).toBe("Saturday: 32 degrees");
     expect(toSpeech("Chance of rain %")).toBe("Chance of rain percent");
+    expect(toSpeech("Amoxicillin 500mg, 2 km away")).toBe("Amoxicillin 500 milligrams, 2 kilometres away");
   });
 
   it("never speaks code", () => {
