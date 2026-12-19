@@ -1,5 +1,8 @@
 /** All configuration, from environment variables (see .env.example). */
-const e = process.env;
+// Empty values (KEY= in .env) count as unset.
+const e: Record<string, string | undefined> = Object.fromEntries(
+  Object.entries(process.env).filter(([, v]) => v !== undefined && v.trim() !== ""),
+);
 
 export const env = {
   port: Number(e.PORT ?? 8787),

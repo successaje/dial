@@ -100,7 +100,7 @@ function normaliseWeather(city: string, out: unknown): { city: string; days: Day
   const o = out as Record<string, unknown> | undefined;
   const daily = (o?.daily ?? (o?.data as Record<string, unknown> | undefined)?.daily) as Record<string, unknown> | undefined;
   if (daily && Array.isArray(daily.time)) return { city, days: toDays(daily as never) };
-  const list = (o?.forecast as Record<string, unknown> | undefined)?.forecastday ?? o?.days ?? o?.list;
+  const list = (o?.forecast as Record<string, unknown> | undefined)?.forecastday ?? o?.days ?? o?.rows ?? o?.list;
   if (Array.isArray(list)) {
     const days = list.slice(0, 7).map((x: Record<string, any>) => {
       const day = x.day ?? x;
@@ -110,8 +110,8 @@ function normaliseWeather(city: string, out: unknown): { city: string; days: Day
         day: date ? new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }) : "",
         max_c: Math.round(Number(day.maxtemp_c ?? day.tempmax ?? day.temp_max ?? day.main?.temp_max ?? 0)),
         min_c: Math.round(Number(day.mintemp_c ?? day.tempmin ?? day.temp_min ?? day.main?.temp_min ?? 0)),
-        rain_chance: Number(day.daily_chance_of_rain ?? day.precipprob ?? (x.pop !== undefined ? x.pop * 100 : 0)),
-        rain_mm: Number(day.totalprecip_mm ?? day.precip ?? 0),
+        rain_chance: Number(day.daily_chance_of_rain ?? day.precipprob ?? day.precipitation_chance ?? (x.pop !== undefined ? x.pop * 100 : 0)),
+        rain_mm: Number(day.totalprecip_mm ?? day.precip ?? day.precipitation_mm ?? 0),
       };
     });
     if (days.length) return { city, days };

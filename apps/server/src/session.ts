@@ -230,11 +230,21 @@ export class SharedSession {
       for (const c of this.calls.values()) void c.voice.refresh({ remote, by: this.scenario.remoteName });
     };
     try {
-      for await (const delta of streamAnswer(this.scenario, history, abort.signal)) {
-        raw += delta;
-        if (Date.now() - lastSent > 90) {
-          lastSent = Date.now();
-          push(false);
+      // Free gateway models sometimes fail mid-stream: start over once.
+      for (let attempt = 0; ; attempt++) {
+        try {
+          for await (const delta of streamAnswer(this.scenario, history, abort.signal)) {
+            raw += delta;
+            if (Date.now() - lastSent > 90) {
+              lastSent = Date.now();
+              push(false);
+            }
+          }
+          break;
+        } catch (err) {
+          if (abort.signal.aborted || attempt >= 1) throw err;
+          console.warn("[model] retrying after:", (err as Error).message);
+          raw = "";
         }
       }
       push(true);

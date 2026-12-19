@@ -115,8 +115,9 @@ export async function resolveNeed(need: string, pinned?: string): Promise<{ ep: 
     const [provider, endpoint] = pinned.trim().split(/\s+/);
     ep = { provider, endpoint };
   } else {
-    const results = await discover(need, 5);
-    ep = results[0];
+    // Most relevant first, but never one whose list price is over the cap.
+    const results = await discover(need, 8);
+    ep = results.find((r) => (r.price?.amount?.value ?? 0) <= env.monid.maxCostUsd);
   }
   if (!ep) throw new MonidError(`No Monid endpoint found for “${need}”`);
   const schema = await inspect(ep.provider, ep.endpoint);
