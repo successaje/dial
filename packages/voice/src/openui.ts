@@ -42,6 +42,7 @@ export class OpenUIMessage {
   private remote: OpenUIState | undefined;
   private state: OpenUIState = {};
   private applying = false;
+  private quiet = 0;
   private listeners = new Set<() => void>();
 
   constructor(private opts: MessageOptions) {
@@ -66,8 +67,9 @@ export class OpenUIMessage {
     });
     this.runtime.subscribe(() => {
       // Store or query change (e.g. a Query() resolved): commit and tell listeners.
+      // Changes we make ourselves (setState / setValue / runAction) are reported by their callers.
       this.render();
-      for (const l of this.listeners) l();
+      if (this.quiet === 0) for (const l of this.listeners) l();
     });
     this.render();
     this.runtime.mount();
@@ -94,6 +96,11 @@ export class OpenUIMessage {
     return this.streaming;
   }
 
+  /** Streaming, or waiting on a Query(): the voice side should hold. */
+  get isBusy() {
+    return this.streaming || this.render().tree.isQueryLoading;
+  }
+
   setResponse(text: string, streaming: boolean) {
     this.response = text;
     this.streaming = streaming;
@@ -104,11 +111,13 @@ export class OpenUIMessage {
   setState(state: OpenUIState) {
     this.remote = structuredClone(state);
     this.applying = true;
+    this.quiet++;
     try {
       this.render();
       this.render();
     } finally {
       this.applying = false;
+      this.quiet--;
     }
   }
 
@@ -135,6 +144,8 @@ export class OpenUIMessage {
       { streaming: this.streaming },
     );
     plan.key = this.id;
+    // While a Query() is loading, the tree holds its defaults, not real data: hold speech.
+    if (tree.isQueryLoading) plan.streaming = true;
     return plan;
   }
 
@@ -145,19 +156,30 @@ export class OpenUIMessage {
 
   setValue(target: FieldTarget, value: unknown) {
     const { view } = this.render();
-    if (target.kind === "binding") view.store.set(target.name, value);
-    else view.setFieldValue(target.formName, target.componentType, target.name, value, true);
-    this.render();
+    this.quiet++;
+    try {
+      if (target.kind === "binding") view.store.set(target.name, value);
+      else view.setFieldValue(target.formName, target.componentType, target.name, value, true);
+      this.render();
+    } finally {
+      this.quiet--;
+    }
   }
 
   async runAction(control: ActionControl) {
     const { view } = this.render();
-    await view.triggerAction(control.label, control.formName, control.action as never);
-    this.render();
+    this.quiet++;
+    try {
+      await view.triggerAction(control.label, control.formName, control.action as never);
+      this.render();
+    } finally {
+      this.quiet--;
+    }
   }
 
   /** True once a statement and everything it references has fully streamed in. */
   settled(nodeId: string): boolean {
+    if (this.render().tree.isQueryLoading) return false;
     if (!this.streaming) return true;
     return isSettled(this.response, nodeId.split(/[.:#]/)[0]);
   }

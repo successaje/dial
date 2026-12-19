@@ -9,10 +9,10 @@ describe("the clinic line (hero flow)", () => {
     await c.session.start();
     const s = c.said();
     expect(s).toContain("Ade's Clinic. Appointment for Chioma Okafor.");
-    expect(s).toContain("Consultation fee is four thousand five hundred naira.");
+    expect(s).toContain("Your appointment with Dr. Bello is tomorrow at 10 AM. The consultation fee is four thousand five hundred naira.");
     expect(s).toContain("Press 1 to confirm. Press 2 to change time. Press 3 for directions.");
     // The checklist is driven by the Confirm button, so it is read, not offered.
-    expect(s).toContain("Appointment confirmed: not ticked.");
+    expect(s).not.toContain("not ticked");
     expect(s).not.toContain("Press 4");
     expect(c.turns.at(-1)?.listen).toEqual({ mode: "key" });
   });
@@ -39,10 +39,10 @@ describe("the clinic line (hero flow)", () => {
     await c.session.press("2");
     const s = c.lastSaid();
     expect(s).toContain("Pick a new time.");
-    expect(s).toContain("Press 1 for Wednesday, 9 AM. Press 2 for Thursday, 11:30 AM. Press 3 for Friday, 2 PM.");
+    expect(s).toContain("Press 1 for Wednesday at 9 AM. Press 2 for Thursday at 11:30 AM. Press 3 for Friday at 2 PM.");
     await c.session.press("2");
-    expect(states.at(-1)?.$slot).toBe("Thursday, 11:30 AM");
-    expect(c.lastSaid()).toContain("You have an appointment on Thursday, 11:30 AM");
+    expect(states.at(-1)?.$slot).toBe("Thursday at 11:30 AM");
+    expect(c.lastSaid()).toContain("Your appointment with Dr. Bello is Thursday at 11:30 AM.");
   });
 
   it("a web click is announced on the call without calling the model", async () => {

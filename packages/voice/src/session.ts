@@ -177,7 +177,10 @@ export class VoiceSession {
         this.earcon("thinking");
         this.flush({ mode: "none" });
         this.awaitingAnswer = true;
-        await this.surface.ask(said);
+        // Not awaited: the answer streams back through refresh(), which queues behind us.
+        void this.surface.ask(said).catch(() => {
+          this.awaitingAnswer = false;
+        });
         return;
       }
       if (m.type === "text") {
@@ -355,7 +358,8 @@ export class VoiceSession {
         break;
       }
       case "toggle":
-        if (n.readOnly) this.say(`${n.label}: ${toggleWords(n)[n.on ? 0 : 1]}.`, n.id);
+        // Read-only status is spoken when set; "not ticked" on every item is noise on a call.
+        if (n.readOnly && n.on) this.say(`${n.label}: ${toggleWords(n)[0]}.`, n.id);
         break;
       case "choice":
         if (n.readOnly && n.selected.length) this.say(`${n.label}: ${selectedLabels(n)}.`, n.id);
