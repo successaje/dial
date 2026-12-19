@@ -238,6 +238,22 @@ export class VoiceSession {
     });
   }
 
+  /** The caller said and pressed nothing before the transport's timeout. */
+  idle(): Promise<void> {
+    return this.serial(async () => {
+      this.say("Are you still there?", undefined, "prompt");
+      this.reprompt(this.surface.plan());
+    });
+  }
+
+  /** Say goodbye before the transport hangs up. */
+  goodbye(text = "Thank you for calling. Goodbye."): Promise<void> {
+    return this.serial(async () => {
+      this.say(text);
+      this.flush({ mode: "none" }, []);
+    });
+  }
+
   /** Hang up / dispose. */
   end() {
     this.listeners.clear();

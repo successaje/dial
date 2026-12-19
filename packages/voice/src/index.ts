@@ -5,3 +5,4 @@ export { OpenUIMessage, messageSurface, statementRefs, isSettled, type MessageOp
 export { toSpeech, stripMarkdown, integerToWords, numberToWords, speakMoney, spokenList, sentence } from "./speech.js";
 export { toneNotes, renderNotes, encodeWav, toneWav, earconWav, EARCONS, type Note } from "./tones.js";
 export { COVERAGE, VOICE_PROMPT_RULES, type CoverageRow, type CoverageStatus } from "./coverage.js";
+export { CallBuffer, type MergedTurn, type TelephonyAdapter } from "./call.js";
