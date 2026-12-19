@@ -63,6 +63,7 @@ Copy [`.env.example`](.env.example) to `.env`. Every variable is optional. **Nev
 | `THESYS_API_KEY` / `NEBIUS_API_KEY` / `OPENAI_API_KEY` | Model for free-form questions (key `9` on a call, or the ask bar). Or set `DIAL_MODEL_BASE_URL`, `DIAL_MODEL_API_KEY` and `DIAL_MODEL` for any OpenAI-compatible endpoint. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Real phone calls. |
 | `TWILIO_FROM` | Your Twilio number, for outbound "call me" calls. |
+| `TWILIO_API_KEY`, `TWILIO_API_SECRET`, `TWILIO_TWIML_APP_SID` | The browser softphone: real Twilio calls from the web page. |
 | `PUBLIC_URL` | Public https URL of the server (for example `cloudflared tunnel --url http://localhost:8787`). Twilio posts webhooks here. |
 | `AT_NUMBER`, `AT_VOICE` | Africa's Talking voice, as a second adapter. |
 | `MONID_API_KEY`, `MONID_MAX_COST` | Live data for `Query()` tools through Monid, capped per run (default $0.02). |
@@ -72,6 +73,13 @@ Copy [`.env.example`](.env.example) to `.env`. Every variable is optional. **Nev
 1. Run `pnpm dev` and a tunnel to port 8787, then set `PUBLIC_URL` to the tunnel's address.
 2. In the Twilio console, set your number's **A call comes in** webhook to `POST {PUBLIC_URL}/twilio/voice` and the status callback to `{PUBLIC_URL}/twilio/status`.
 3. Call the number. The call joins the screen you have open, and the panel shows it live. To have Dial call you instead, type your number under **Call my phone** in the panel (needs `TWILIO_FROM`).
+
+### A real Twilio call from the browser (softphone)
+
+With an API key and a TwiML App, the panel shows **Real call through Twilio**. It uses Twilio's Voice SDK to connect your laptop's mic and speaker to the same `/twilio/voice` webhook a phone call uses. The keypad sends real DTMF tones, and key 9 uses Twilio's speech recognition. This works on a Twilio trial account even where caller verification is blocked (for example, Nigerian numbers), so it's the easiest way to try a real call.
+
+1. In the Twilio console, create an API key (Account → API keys & tokens) and a TwiML App (Voice → TwiML Apps) whose Voice URL is `POST {PUBLIC_URL}/twilio/voice`.
+2. Set `TWILIO_API_KEY`, `TWILIO_API_SECRET` and `TWILIO_TWIML_APP_SID`, restart, and press **Real call through Twilio**. Allow the microphone when the browser asks.
 
 Africa's Talking: point the voice callback at `{PUBLIC_URL}/africastalking/voice`. AT has no speech-to-text and no mid-call push, so speech questions are recorded and screen changes are heard on the caller's next keypress.
 
@@ -148,6 +156,8 @@ Every component in OpenUI's standard library (`openuiLibrary`), as heard on a ca
 <!-- coverage:end -->
 
 ## Shared state, both ways
+
+These paths have been tested on a live Twilio call (browser softphone): a keypress ticked the checkbox on the screen, and a click on the screen was spoken on the call.
 
 - **Phone → screen:** a keypress runs the button's OpenUI action in the call's runtime. The new `$state` is broadcast, and every open screen re-renders and flashes the changed card with "Caller pressed 1".
 - **Screen → phone:** a click on the screen sends the new state to the server. Each live call hears a short spoken diff ("The clinic made a change. SMS reminder is now ticked."), pushed mid-call through Twilio's call-update API.
