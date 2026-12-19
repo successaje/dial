@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Ear, Mic, Phone, PhoneOff, Volume2 } from "lucide-react";
 import type { CallView, TranscriptLine } from "@dial/server/protocol";
 import type { VoiceTurn } from "@dial/voice";
-import { onSimTurn, useDial } from "../lib/store";
+import { apiBase, onSimTurn, useDial } from "../lib/store";
 import { recognizer, voice } from "../lib/player";
 
 const KEYS: Array<[string, string]> = [
@@ -135,7 +135,7 @@ export function CallPanel() {
         <PhoneNumber number={session?.phone?.number} code={session?.code} configured={!!session?.phone?.configured} />
       </header>
 
-      {focusCall ? <ActiveCall call={focusCall} speaking={simCallId === focusCall.id ? speaking : undefined} others={active.length - 1} /> : <NoCall onStart={start} hasPhone={!!session?.phone?.configured} />}
+      {focusCall ? <ActiveCall call={focusCall} speaking={simCallId === focusCall.id ? speaking : undefined} others={active.length - 1} /> : <NoCall onStart={start} hasPhone={!!session?.phone?.configured} sessionId={session?.id} canDialOut={session?.phone?.provider === "twilio"} />}
 
       <Transcript lines={lines} />
 
@@ -201,7 +201,49 @@ function PhoneNumber({ number, code, configured }: { number?: string; code?: str
   );
 }
 
-function NoCall({ onStart, hasPhone }: { onStart: () => void; hasPhone: boolean }) {
+function CallMe({ sessionId }: { sessionId: string }) {
+  const [to, setTo] = useState("");
+  const [state, setState] = useState<{ busy?: boolean; msg?: string; ok?: boolean }>({});
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState({ busy: true });
+    try {
+      const res = await fetch(`${apiBase()}/api/sessions/${sessionId}/call`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ to }),
+      });
+      const body = (await res.json()) as { error?: string };
+      setState(res.ok ? { ok: true, msg: "Ringing your phone…" } : { msg: body.error ?? "Could not place the call." });
+    } catch {
+      setState({ msg: "Could not reach the server." });
+    }
+  };
+  return (
+    <form onSubmit={submit} className="mt-3">
+      <div className="flex gap-2">
+        <input
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          onKeyDown={(e) => e.stopPropagation()}
+          inputMode="tel"
+          placeholder="+234 801 234 5678"
+          aria-label="Your phone number"
+          className="min-w-0 flex-1 rounded-xl bg-night px-3 py-2.5 text-[13.5px] text-night-ink placeholder:text-night-ink-4 ring-1 ring-night-line outline-none focus:ring-live/50"
+        />
+        <button
+          disabled={state.busy || to.replace(/\D/g, "").length < 8}
+          className="flex items-center gap-1.5 rounded-xl bg-night-2 px-3.5 text-[13px] font-medium text-night-ink ring-1 ring-night-line transition hover:ring-live/40 disabled:opacity-40"
+        >
+          <Phone className="size-3.5" strokeWidth={2} /> Call my phone
+        </button>
+      </div>
+      {state.msg && <p className={`mt-2 text-[12px] ${state.ok ? "text-live" : "text-remote"}`}>{state.msg}</p>}
+    </form>
+  );
+}
+
+function NoCall({ onStart, hasPhone, sessionId, canDialOut }: { onStart: () => void; hasPhone: boolean; sessionId?: string; canDialOut: boolean }) {
   return (
     <div className="border-b border-night-line px-5 py-6">
       <div className="rounded-2xl bg-gradient-to-b from-night-2 to-night p-5 ring-1 ring-night-line">
@@ -218,6 +260,7 @@ function NoCall({ onStart, hasPhone }: { onStart: () => void; hasPhone: boolean 
           <Volume2 className="size-4" strokeWidth={2.2} /> Hear this answer
         </button>
         <p className="mt-3 text-center text-[11.5px] text-night-ink-4">Screen-reader mode · keys 0–9, * and # work from your keyboard</p>
+        {canDialOut && sessionId && <CallMe sessionId={sessionId} />}
       </div>
     </div>
   );

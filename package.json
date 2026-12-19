@@ -10,7 +10,8 @@
     "build": "pnpm --filter @dial/web build",
     "start": "pnpm --filter @dial/server start",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "readme": "pnpm --filter @dial/server exec tsx ../../scripts/readme.ts"
   },
   "engines": { "node": ">=20" }
 }
