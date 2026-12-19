@@ -1,0 +1,89 @@
+@layer theme, base, openui, components, utilities;
+@import "tailwindcss";
+@import "@openuidev/react-ui/layered/styles/index.css";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-paper: #fafaf9;
+  --color-surface: #ffffff;
+  --color-line: #e7e5e4;
+  --color-line-strong: #d6d3d1;
+  --color-ink: #0c0a09;
+  --color-ink-2: #44403c;
+  --color-ink-3: #78716c;
+  --color-ink-4: #a8a29e;
+
+  --color-night: #0c0a09;
+  --color-night-2: #1c1917;
+  --color-night-3: #292524;
+  --color-night-line: #2e2a27;
+  --color-night-ink: #fafaf9;
+  --color-night-ink-2: #d6d3d1;
+  --color-night-ink-3: #a8a29e;
+  --color-night-ink-4: #78716c;
+
+  --color-live: #4ade80;
+  --color-live-deep: #16a34a;
+  --color-remote: #fbbf24;
+  --color-remote-deep: #b45309;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-ring: ring 1.6s var(--ease-out-quint) infinite;
+  --animate-flash: flash 1.6s var(--ease-out-quint) 1;
+  --animate-rise: rise 0.45s var(--ease-out-quint) both;
+  --animate-keypress: keypress 0.5s var(--ease-out-quint) 1;
+
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0.55); }
+    100% { box-shadow: 0 0 0 10px rgb(74 222 128 / 0); }
+  }
+  @keyframes flash {
+    0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0), 0 1px 2px rgb(12 10 9 / 0.04); }
+    18% { box-shadow: 0 0 0 4px rgb(74 222 128 / 0.45), 0 12px 40px -12px rgb(22 163 74 / 0.35); }
+    100% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0), 0 1px 2px rgb(12 10 9 / 0.04); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes keypress {
+    0% { transform: scale(1); background: var(--color-live); color: var(--color-night); }
+    100% { transform: scale(1); }
+  }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgb(74 222 128 / 0.35); }
+  :focus-visible { outline: 2px solid var(--color-live-deep); outline-offset: 2px; }
+}
+
+@layer components {
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  .scroll-night { scrollbar-width: thin; scrollbar-color: var(--color-night-3) transparent; }
+  .grain {
+    background-image: radial-gradient(rgb(12 10 9 / 0.035) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .keycap {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-night-line);
+  }
+  .keycap:active, .keycap[data-pressed="true"] {
+    background: var(--color-live);
+    color: var(--color-night);
+    box-shadow: 0 0 0 1px var(--color-live), 0 0 24px -4px rgb(74 222 128 / 0.6);
+  }
+  /* Let OpenUI cards breathe inside our message frame. */
+  .oui-frame { font-family: var(--font-sans); }
+}

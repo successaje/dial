@@ -692,7 +692,7 @@ export class VoiceSession {
     const lines = this.diff(plan);
     const prev = before ? idsOf(before.nodes) : new Set(this.last.nodes.keys());
     this.snapshot(plan);
-    if (lines.length) this.say(lines.join(" "), undefined, "update");
+    if (lines.length) this.say(lines.join(" "));
     // A new input appeared because of what the caller did: take them straight to it.
     const fresh = this.scopeNodes(plan).find((n) => !prev.has(n.id) && (n.kind === "choice" || n.kind === "text" || n.kind === "form") && !(n as ChoiceControl).readOnly);
     if (fresh && this.mode.type === "root") return this.choose(fresh);

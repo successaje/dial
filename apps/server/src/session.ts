@@ -284,6 +284,7 @@ export class SharedSession {
     try {
       if (what.key !== undefined) {
         call.view.lastKey = what.key;
+        this.broadcast({ type: "call", call: call.view });
         this.line(call, "caller", `Pressed ${what.key === "*" ? "star" : what.key === "#" ? "hash" : what.key}`, what.key);
         await call.voice.press(what.key);
       } else if (what.digits !== undefined) {
