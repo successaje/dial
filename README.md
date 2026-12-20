@@ -2,7 +2,9 @@
 
 **One OpenUI answer you can see, hear and press.** The same OpenUI Lang program renders on a web screen and over a real phone call, with one live `$state` between them. Press 1 on a flip phone and the checkbox ticks on the screen. Tick it on the screen and the caller hears "The clinic made a change."
 
-<!-- DEMO: replace with the keypress → checkbox GIF or a link to the one-minute video -->
+[![Watch the Dial demo (83 s)](docs/demo/thumbnail.jpg)](https://youtu.be/yhhWmVX3iAE)
+
+**▶ [Watch the 83-second demo on YouTube](https://youtu.be/yhhWmVX3iAE).** The video is made with Remotion from real Dial footage; its source is in [`apps/video`](apps/video).
 
 > Built on [OpenUI](https://github.com/thesysdev/openui) (`@openuidev/lang-core`, `@openuidev/react-lang`, `@openuidev/react-ui`) for the Burn The Chat buildathon, Wildcard track. Live data comes from [Monid](https://monid.ai).
 
