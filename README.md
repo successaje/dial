@@ -4,7 +4,9 @@
 
 [![Watch the Dial demo (83 s)](docs/demo/thumbnail.jpg)](https://youtu.be/yhhWmVX3iAE)
 
-**▶ [Watch the 83-second demo on YouTube](https://youtu.be/yhhWmVX3iAE).** The video is made with Remotion from real Dial footage; its source is in [`apps/video`](apps/video).
+**▶ [Try it live at dial-demo.fly.dev](https://dial-demo.fly.dev)** · **[Watch the 83-second demo](https://youtu.be/yhhWmVX3iAE)**
+
+On the live demo, press **Real call through Twilio** (allow the microphone) for a real phone call from your browser, or **Hear this answer** for the in-browser version. Press 1 on the keypad and watch the checkbox tick. The video is made with Remotion from real Dial footage; its source is in [`apps/video`](apps/video).
 
 > Built on [OpenUI](https://github.com/thesysdev/openui) (`@openuidev/lang-core`, `@openuidev/react-lang`, `@openuidev/react-ui`) for the Burn The Chat buildathon, Wildcard track. Live data comes from [Monid](https://monid.ai).
 
@@ -55,6 +57,18 @@ Single deploy, with the server also serving the built web app on one port:
 ```bash
 pnpm build && pnpm start
 ```
+
+The live demo runs on [Fly.io](https://fly.io) from the [`Dockerfile`](Dockerfile) and [`fly.toml`](fly.toml): one always-on machine, with keys loaded from `.env` as Fly secrets.
+
+```bash
+grep -vE '^(PORT|PUBLIC_URL|WEB_ORIGIN|TWILIO_VALIDATE)=' .env | fly secrets import --stage
+```
+
+```bash
+fly deploy
+```
+
+Then set your Twilio number's and TwiML App's Voice URL to `https://<app>.fly.dev/twilio/voice`.
 
 ### Environment
 
